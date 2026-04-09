@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Supabase Auth Test</title>
+</head>
+<body style="font-family: Arial; padding: 30px;">
+
+<h2>Signup</h2>
+
+<input id="name" placeholder="Name"><br><br>
+<input id="email" placeholder="Email"><br><br>
+<input id="password" type="password" placeholder="Password"><br><br>
+
+<button onclick="signup()">Sign Up</button>
+
+<h2>Login</h2>
+<button onclick="login()">Login</button>
+
+<p id="msg"></p>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+  // 🔴 REPLACE THESE
+  const supabaseUrl = "https://wcldguftjcksihgownhm.supabase.co";
+  const supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndjbGRndWZ0amNrc2loZ293bmhtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU2NjAxODMsImV4cCI6MjA5MTIzNjE4M30.cVOVAn10Mk4dNLHpXgj6fZ7mRkdAfQnAAjCuGcLa28U";
+
+  const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
+
+  // ✅ SIGNUP FUNCTION
+  async function signup() {
+    const name = document.getElementById("name").value;
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+
+    const { data, error } = await supabaseClient.auth.signUp({
+      email: email,
+      password: password
+    });
+
+    if (error) {
+      document.getElementById("msg").innerText = error.message;
+      return;
+    }
+
+    // ✅ insert into your table
+    const user = data.user;
+
+    const { error: insertError } = await supabaseClient
+      .from('users')
+      .insert([
+        {
+          id: user.id,
+          email: email,
+          name: name
+        }
+      ]);
+
+    if (insertError) {
+      document.getElementById("msg").innerText =
+        "Signup ok, but DB error: " + insertError.message;
+      return;
+    }
+
+    document.getElementById("msg").innerText =
+      "Signup + DB insert SUCCESS ✅";
+  }
+
+  // ✅ LOGIN FUNCTION
+  async function login() {
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+      email: email,
+      password: password
+    });
+
+    document.getElementById("msg").innerText =
+      error ? error.message : "Login SUCCESS ✅";
+  }
+</script>
+
+</body>
+</html>
